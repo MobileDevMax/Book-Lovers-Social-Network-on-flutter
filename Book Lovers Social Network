@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(BookSocialApp());
+
+class BookSocialApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Book Lovers Social Network',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: HomeScreen(),
+    );
+  }
+}
+
+class Book {
+  final String title;
+  final String author;
+  final String description;
+
+  Book({required this.title, required this.author, required this.description});
+}
+
+class HomeScreen extends StatefulWidget {
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Book> books = [
+    Book(title: 'The Master and Margarita', author: 'Mikhail Bulgakov', description: 'Classic Russian literature'),
+    Book(title: 'War and Peace', author: 'Leo Tolstoy', description: 'Epic story of Russia'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Book Lovers Social Network'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.person),
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => ProfileScreen()));
+            },
+          ),
+        ],
+      ),
+      body: ListView.builder(
+        itemCount: books.length,
+        itemBuilder: (_, index) {
+          final book = books[index];
+          return ListTile(
+            title: Text(book.title),
+            subtitle: Text('Author: ${book.author}'),
+            onTap: () {
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: Icon(Icons.add),
+        onPressed: () async {
+          final newBook = await Navigator.push(context, MaterialPageRoute(builder: (_) => AddBookScreen()));
+          if (newBook != null) {
+            setState(() {
+              books.add(newBook);
+            });
+          }
+        },
+      ),
+    );
+  }
+}
+
+class AddBookScreen extends StatefulWidget {
+  @override
+  _AddBookScreenState createState() => _AddBookScreenState();
+}
+
+class _AddBookScreenState extends State<AddBookScreen> {
+  final _formKey = GlobalKey<FormState>();
+  String title = '';
+  String author = '';
+  String description = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Add a Book')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Title'),
+                validator: (value) => value!.isEmpty ? 'Please enter the title' : null,
+                onSaved: (value) => title = value!,
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Author'),
+                validator: (value) => value!.isEmpty ? 'Please enter the author' : null,
+                onSaved: (value) => author = value!,
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Description'),
+                validator: (value) => value!.isEmpty ? 'Please enter a description' : null,
+                onSaved: (value) => description = value!,
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                child: Text('Add'),
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    _formKey.currentState!.save();
+                    final newBook = Book(title: title, author: author, description: description);
+                    Navigator.pop(context, newBook);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProfileScreen extends StatelessWidget {
+  final String userName = 'Book Enthusiast';
+  final String avatarUrl = 'https://via.placeholder.com/150';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Profile')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircleAvatar(
+              radius: 50,
+              backgroundImage: NetworkImage(avatarUrl),
+            ),
+            SizedBox(height: 20),
+            Text(
+              userName,
+              style: TextStyle(fontSize: 24),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
